@@ -189,6 +189,10 @@ Interface: Django templates + Bootstrap 5 + **Chart.js** (CDN, no frontend build
    first backfilled day to today), command `backfill_orders --from --to --page-size`,
    settings BOOKSTORE_API_URL / _USERNAME / _PASSWORD (compose: host.docker.internal:8000),
    requests 2.34.2 (A's version). No Event journal row for backfilled orders.
+   A's part done 2026-11-26 (A 1.6.0, branch feature/analytics: /analytics/ sales page,
+   /api/analytics/orders/ with paid_at / cancelled_at from OutboxEvent, group Services, low
+   stock only in A's daily email). Backfill verified in Docker 2026-11-26: 28 orders, 0 skipped,
+   18 days rebuilt. Charts of B use A's look (tension 0.25, Bootstrap colours). Stage 5 done.
 6. CI/CD, Railway deploy, README with the architecture diagram, Swagger.
 
 Present the detailed plan of a stage to the user before coding it.
