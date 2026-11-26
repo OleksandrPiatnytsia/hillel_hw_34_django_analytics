@@ -475,6 +475,18 @@ DEFAULT_FROM_EMAIL = f"Bookstore analytics <{EMAIL_FROM}>"
 SITE_URL = os.getenv("SITE_URL", "http://localhost:8010").rstrip("/")
 
 
+# The bookstore's REST API: the one-time backfill of the orders made before
+# the events existed (python manage.py backfill_orders, sales/backfill.py).
+# The account is "analytics-service" of the bookstore (its group Services,
+# permission orders.export_orders_for_analytics). docker-compose.yml sets
+# http://host.docker.internal:8000: the bookstore's nginx through the Mac.
+BOOKSTORE_API_URL = os.getenv("BOOKSTORE_API_URL", "http://localhost:8000").rstrip("/")
+BOOKSTORE_API_USERNAME = os.getenv("BOOKSTORE_API_USERNAME", "")
+BOOKSTORE_API_PASSWORD = os.getenv("BOOKSTORE_API_PASSWORD", "")
+# Seconds to wait for one answer of the bookstore
+BOOKSTORE_API_TIMEOUT = 30
+
+
 # Logging
 #
 # Loggers are named after modules: logging.getLogger(__name__) in

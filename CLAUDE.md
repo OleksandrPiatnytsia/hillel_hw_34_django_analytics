@@ -169,6 +169,26 @@ Interface: Django templates + Bootstrap 5 + **Chart.js** (CDN, no frontend build
    remove the sales part (orders, top books) from A's daily email "daily-sales-report"; the
    low-stock part stays. B's API for A: /api/reports/{summary,daily,top-books,formats}/ with
    ?period= or ?from=&to=, JWT of a Services account (see 4.4).
+   Task text for A's session given 2026-11-19. Agreed interface:
+   - A <-> B in Docker go through the Mac: A calls http://host.docker.internal:8010, B calls
+     http://host.docker.internal:8000; NOT through bookstore_net (there "web" / "nginx" are
+     A's names: A's nginx -> web:8000, stripe-cli -> http://nginx/). B's compose adds
+     host.docker.internal to DJANGO_ALLOWED_HOSTS; A does the same.
+   - Accounts: `bookstore-service` in B's group Services; `analytics-service` in A's new group
+     Services with permission orders.export_orders_for_analytics.
+   - A's backfill API: GET /api/analytics/orders/?created_from=&created_to=&page_size= (100,
+     max 500), CursorPagination by id, results [{"order": order_snapshot() (the event
+     contract), "updated_at", "paid_at"|null, "cancelled_at"|null}]; orders without items
+     skipped. B's command `backfill_orders` (run in the consumer container) applies the
+     snapshots with the event code and rebuilds the report days; a missing paid_at /
+     cancelled_at of a paid / cancelled order = updated_at.
+   B's part written 2026-11-24: sales/backfill.py (BookstoreClient: JWT from A's /api/token/,
+   a new token after 401, requests with urllib3 Retry on 502/503/504, only the cursor taken
+   from "next"; items checked with the event's OrderSnapshotSerializer, invalid ones skipped
+   and logged; applied with apply_order_event + moments, mark_dirty; days rebuilt from the
+   first backfilled day to today), command `backfill_orders --from --to --page-size`,
+   settings BOOKSTORE_API_URL / _USERNAME / _PASSWORD (compose: host.docker.internal:8000),
+   requests 2.34.2 (A's version). No Event journal row for backfilled orders.
 6. CI/CD, Railway deploy, README with the architecture diagram, Swagger.
 
 Present the detailed plan of a stage to the user before coding it.

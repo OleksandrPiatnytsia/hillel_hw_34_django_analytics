@@ -45,6 +45,13 @@ x-django: &django
     # the login is RABBITMQ_USER / RABBITMQ_PASSWORD from .env
     RABBITMQ_HOST: rabbitmq
     RABBITMQ_PORT: "5672"
+    # + host.docker.internal: the bookstore's containers call the reports
+    # API as http://host.docker.internal:8010 (through the Mac, not through
+    # bookstore_net: there "web" and "nginx" are the bookstore's own names)
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS},host.docker.internal
+    # The bookstore's nginx through the Mac, for backfill_orders (run in the
+    # consumer container): "nginx" / "web" in bookstore_net are ambiguous
+    BOOKSTORE_API_URL: http://host.docker.internal:8000
     # http://localhost:8010 has no certificate: no HTTPS redirect and no
     # secure-only cookies (otherwise no login is possible). Railway: True.
     DJANGO_HTTPS: "False"
