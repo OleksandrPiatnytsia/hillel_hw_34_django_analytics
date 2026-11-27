@@ -5,7 +5,7 @@ def version(request):
     """Adds the version of the service to every template: the footer of base.html.
 
     Registered in settings.TEMPLATES["OPTIONS"]["context_processors"].
-    app_version: "0.1.0"; app_commit: the full SHA or "" (config/version.py);
+    app_version: "1.0.0"; app_commit: the full SHA or "" (config/version.py);
     app_commit_url: the commit on GitHub, "" without a commit;
     bookstore_repository_url: the other half of the homework.
     """

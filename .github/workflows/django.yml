@@ -5,7 +5,8 @@
 #   test ──┘
 #
 # lint and test run in parallel; docker starts only when both passed, so a
-# broken commit never becomes an image. (The coverage badge joins at stage 6.)
+# broken commit never becomes an image. On main the test job also draws the
+# coverage badge and pushes it to the "badges" branch (README).
 #
 # Settings of the repository (GitHub -> Settings -> Secrets and variables ->
 # Actions), needed by the docker job on main only:
@@ -70,6 +71,8 @@ jobs:
     name: Tests (pytest, coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write  # push of the badge to the "badges" branch
 
     # PostgreSQL next to the job, as the db service of docker-compose.yml.
     # The tests need nothing else: the cache is in memory and Celery tasks
@@ -121,6 +124,12 @@ jobs:
       - name: pytest
         run: pytest
 
+      # The total percent for the badge, e.g. "98.43" (from .coverage)
+      - name: Coverage percent
+        id: coverage
+        if: ${{ !cancelled() }}
+        run: echo "percent=$(coverage report --format=total --precision=2)" >> "$GITHUB_OUTPUT"
+
       # The HTML report to download from the page of the run (Artifacts):
       # every file with its missed lines highlighted
       - name: Upload the coverage report
@@ -130,6 +139,29 @@ jobs:
           name: coverage-html
           path: htmlcov/
           retention-days: 14
+
+      # On main only: the badge shows the coverage of main, not of a PR.
+      # The "badges" branch holds only coverage.svg: an orphan branch (no
+      # common history with the code) with one commit, replaced every time
+      # (--force), so it never grows. The README shows
+      # https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.svg
+      # GITHUB_TOKEN can push (permissions of the job); a push made with it
+      # doesn't start another workflow run. The same as in the bookstore.
+      - name: Push the coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PERCENT: ${{ steps.coverage.outputs.percent }}
+        run: |
+          mkdir badge && cd badge
+          python ../.github/scripts/coverage_badge.py "$PERCENT" coverage.svg
+          git init --quiet --initial-branch=badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add coverage.svg
+          git commit --quiet -m "Coverage ${PERCENT}% (${GITHUB_SHA::7})"
+          git push --force --quiet \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
 
   docker:
     name: Docker image

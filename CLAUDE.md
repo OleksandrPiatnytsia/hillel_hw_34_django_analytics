@@ -194,6 +194,18 @@ Interface: Django templates + Bootstrap 5 + **Chart.js** (CDN, no frontend build
    stock only in A's daily email). Backfill verified in Docker 2026-11-26: 28 orders, 0 skipped,
    18 days rebuilt. Charts of B use A's look (tension 0.25, Bootstrap colours). Stage 5 done.
 6. CI/CD, Railway deploy, README with the architecture diagram, Swagger.
+   Decisions (user, 2026-11-26, all as recommended): REST between A and B over the PUBLIC
+   HTTPS domains (B's production redirects http to https except /health/ and gunicorn binds
+   IPv4 only, so the internal network would break); RabbitMQ = a Railway service in A's
+   project, internal network only (fallback CloudAMQP free if too expensive); B keeps its own
+   Postgres + Redis; README in Ukrainian; architecture diagram in Mermaid.
+   Railway services of B: analytics-web, analytics-worker (celery -B, 1 replica),
+   analytics-consumer, analytics-postgres, analytics-redis, + rabbitmq. Order: rabbitmq ->
+   B (consumer declares the queue) -> A's RABBITMQ_URL (outbox drains) -> backfill.
+   6.1 code written 2026-11-26: coverage badge (A's .github/scripts/coverage_badge.py + test,
+   badges branch from main), README rewritten (Ukrainian, Mermaid, Railway tables), version
+   1.0.0. Next: 6.2 Railway setup by the user, 6.3 A's task (RABBITMQ_URL, ANALYTICS_API_*,
+   README diagram), 6.4 production check.
 
 Present the detailed plan of a stage to the user before coding it.
 
