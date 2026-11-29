@@ -3,8 +3,8 @@
 [![CI](https://github.com/OleksandrPiatnytsia/hillel_hw_34_django_analytics/actions/workflows/django.yml/badge.svg)](https://github.com/OleksandrPiatnytsia/hillel_hw_34_django_analytics/actions/workflows/django.yml)
 ![Coverage](https://raw.githubusercontent.com/OleksandrPiatnytsia/hillel_hw_34_django_analytics/badges/coverage.svg)
 
-**Сайт:** _адреса з'явиться після деплою на Railway_
-(стан сервісу: `/health/`, API: `/api/docs/`)
+**Сайт:** https://analytics-web-production-ea74f495.up.railway.app/
+(стан сервісу: [`/health/`](https://analytics-web-production-ea74f495.up.railway.app/health/), API: [`/api/docs/`](https://analytics-web-production-ea74f495.up.railway.app/api/docs/))
 
 Друга половина фінального ДЗ Hillel Python Pro: два Django-сервіси, що працюють разом.
 
@@ -213,11 +213,11 @@ GitHub (main) ── CI зелений ──► Railway: збірка з Docker
 | `DJANGO_ALLOWED_HOSTS` | не потрібна (домен додається сам з `RAILWAY_PUBLIC_DOMAIN`) | `${{analytics-web.RAILWAY_PUBLIC_DOMAIN}}` (без неї production-налаштування не стартують) | те саме, що у worker |
 | `DATABASE_URL` | `${{analytics-postgres.DATABASE_URL}}` | те саме | те саме |
 | `REDIS_URL` | `${{analytics-redis.REDIS_URL}}` | те саме | те саме |
-| `RABBITMQ_URL` | — | — | внутрішня адреса RabbitMQ (`amqp://...@rabbitmq.railway.internal:5672`) |
+| `RABBITMQ_URL` | — | — | `${{RabbitMQ.RABBITMQ_PRIVATE_URL}}` (внутрішня адреса `rabbitmq.railway.internal`) |
 | `SITE_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` | `https://${{analytics-web.RAILWAY_PUBLIC_DOMAIN}}` | — |
 | `BOOKSTORE_API_URL` | — | — | `https://<домен книгарні>` |
 | `BOOKSTORE_API_USERNAME`, `BOOKSTORE_API_PASSWORD` | — | — | акаунт `analytics-service` книгарні |
-| `BREVO_API_KEY`, `EMAIL_FROM` | — | так (лист шле worker) | — |
+| `BREVO_API_KEY`, `EMAIL_FROM` | — | `${{worker.BREVO_API_KEY}}`, `${{worker.EMAIL_FROM}}` (як у книгарні; лист шле worker) | — |
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT=production` | так | так | так |
 
 **Перший запуск** (Railway CLI):

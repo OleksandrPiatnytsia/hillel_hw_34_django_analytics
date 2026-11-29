@@ -206,6 +206,14 @@ Interface: Django templates + Bootstrap 5 + **Chart.js** (CDN, no frontend build
    badges branch from main), README rewritten (Ukrainian, Mermaid, Railway tables), version
    1.0.0. Next: 6.2 Railway setup by the user, 6.3 A's task (RABBITMQ_URL, ANALYTICS_API_*,
    README diagram), 6.4 production check.
+   6.2-6.4 done 2026-11-29 (Railway project "web bookstore"): services analytics-web
+   (https://analytics-web-production-ea74f495.up.railway.app), analytics-worker,
+   analytics-consumer, analytics-postgres, analytics-redis; RabbitMQ service is named
+   "RabbitMQ" (consumer: RABBITMQ_URL=${{RabbitMQ.RABBITMQ_PRIVATE_URL}}). A's worker and web got
+   RABBITMQ_URL, A's web ANALYTICS_API_*. Accounts: bookstore-service (B, Services),
+   analytics-service (A, Services). Backfill on production: 5 orders, 16 days; a live order
+   arrived as processed events. First deploy hit "Snapshot Error" = Railway GitHub App had no
+   access to this repository. Still open: A's README (link + shared diagram) in A's session.
 
 Present the detailed plan of a stage to the user before coding it.
 
